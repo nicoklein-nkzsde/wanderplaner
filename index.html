@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Wanderplaner</title>
+<meta name="claude:search" content="Planer für Wanderungen und Urlaube im Look einer modernen Outdoor-App. Ein verschneiter 3D-Berg füllt den Bildschirm, die Route läuft leuchtend bis zum Gipfel, darüber liegen Glas-Karten mit Zeitplan, Kasse, Packliste und Check. Für Laptop und Handy, hoch und quer. Erste Tour ist der Herzogstand, weitere lassen sich anlegen.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Route in 3D, Zeitplan, Kasse und Packliste für unsere Touren.">
+<meta name="theme-color" content="#101a1b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="icon.png">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+</head>
+<body>
+<div id="szene"><svg id="ersatz" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><path fill="#33505a" d="M0 430 180 300l120 70 210-190 130 120 110-60 210 180 240-90v360H0z"/><path fill="#22383d" d="M0 540 220 420l190 90 200-150 230 170 160-70 200 100v140H0z"/><path fill="#142325" d="M0 640 300 540l260 70 280-90 360 110v70H0z"/></svg><div class="ich" hidden></div></div>
+<div id="schleier"></div>
+<header><button id="tourknopf" class="glas pille"></button><div class="rechts"><button id="jahr" class="glas rund"></button><button id="glocke" class="glas rund" aria-label="Wichtige Hinweise"></button><button id="mehr" class="glas rund" aria-label="Mehr"></button></div></header>
+<main id="main"></main>
+<nav id="dock" class="glas" aria-label="Bereiche"></nav>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>
