@@ -9,7 +9,9 @@ try{ich=JSON.parse(localStorage.getItem(K))}catch{}
 ich=ich&&ich.id?ich:{id:neueId()+neueId(),schluessel:neueId()+neueId()+neueId(),code:''};
 if(ich.leute)leute=ich.leute;
 const merke=()=>{try{localStorage.setItem(K,JSON.stringify({...ich,leute}))}catch{}};
-const h=location.hash.match(/^#code=([\w-]{3,30})$/);if(h){ich.code=h[1];merke();history.replaceState(null,'',location.pathname+location.search+'#fahrt')}
+// Code aus dem Link, auch wenn die Seite schon offen ist und nur der Teil nach # wechselt
+const ausLink=()=>{const h=location.hash.match(/^#code(?:=|%3D)([\w-]{3,30})/i);if(h){ich.code=h[1];merke();history.replaceState(null,'',location.pathname+location.search+'#fahrt')}};
+ausLink();addEventListener('hashchange',ausLink);
 const zufall=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>(x%36).toString(36)).join('');
 if(ich.schluessel.length<24){ich.schluessel=zufall(32);ich.id=zufall(16)}
 
