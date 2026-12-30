@@ -31,7 +31,7 @@ const tafel=h=>{el.innerHTML=`<section id="tafel" class="glas">${h}</section>`};
 function platz(){ // freie Fläche für den Berg
   const p=$('#tafel'),W=innerWidth,H=innerHeight,hoch=W<=H,flach=H<=520&&!hoch;
   if(p)return hoch?{l:0,r:0,o:112,u:H*.66}:{l:flach?80:0,r:W-p.getBoundingClientRect().left,o:flach?90:110,u:flach?14:100};
-  if(hoch)return{l:0,r:0,o:262,u:275};
+  if(hoch)return{l:0,r:0,o:$('#dabei')?Math.round($('#dabei').getBoundingClientRect().bottom)+(H<=790?52:14):262,u:H<=790?185:275};
   return flach?{l:W*.40,r:0,o:58,u:78}:{l:W*.25,r:W*.13,o:125,u:215}}
 let laeuft=null;
 async function buehne(t){
@@ -95,10 +95,11 @@ tour(t){
     if(g){const z=g.p.map(p=>p[2]),a=Math.min(...z),b=Math.max(...z);$('#hp').innerHTML=`<path fill="none" stroke="#8df24f" stroke-width="3" vector-effect="non-scaling-stroke" d="M${z.map((h,i)=>(i/(z.length-1)*600).toFixed(1)+' '+(64-(h-a)/(b-a||1)*58).toFixed(1)).join('L')}"/>`}
     $('#gpx').onchange=e=>gpx(t,e.target.files[0]);return}
   const T=tour(t),r=R[t.route];
-  el.innerHTML=`<div id="held"><h1>Herzogstand</h1><p>${GROB?'Ende Januar, Anfang Februar':zeitraum(t)}</p><div class="umsch glas" role="group" aria-label="Route"><button data-r="a" aria-pressed="${t.route==='a'}">Walchensee</button><button data-r="b" aria-pressed="${t.route==='b'}">Plan B</button></div>
+  el.innerHTML=`<div id="held"><h1>Herzogstand</h1><p>${GROB?'Ende Januar, Anfang Februar':zeitraum(t)}</p><div class="umsch glas" role="group" aria-label="Route"><button data-r="a" aria-pressed="${t.route==='a'}">Walchensee</button><button data-r="b" aria-pressed="${t.route==='b'}">Plan B</button></div>${WEB&&SPEICHER?`<div id="dabei">${mf.knopf()}</div>`:''}
     <div class="werte"><div><span>${ic('hoch')}Aufstieg</span><b>${r.up} m</b></div><div><span>${ic('uhr')}Unterwegs</span><b>${dauer(T.ende-t.los).replace(' Std.',' h')}</b></div><div><span>${ic('laenge')}Strecke</span><b>${(r.len*2/1000).toFixed(1).replace('.',',')} km</b></div></div></div>
    <div id="karten"><a class="karte gruen" href="#zeitplan"><span class="oben">${GROB?'Grobes Ziel':'Los geht es in'} ${ic('plan')}</span><b>${GROB&&n>1?'ca. ':''}${count[0]}</b><span>${GROB&&n>1?`Tage, noch nicht fix`:count[1]}</span></a><a class="karte glas" href="#zeitplan"><span class="oben">Gipfel um ${ic('gipfel')}</span><b>${uhr(T.gipfel)}</b><span class="matt">Sonne bis ${uhr(T.u)}</span></a></div>
    <section id="spieler" class="glas"><button id="play" aria-label="Route abspielen">${ic('play')}</button><div id="profil" role="slider" tabindex="0" aria-label="Uhrzeit auf der Tour" aria-valuemin="${T.s[0].a}" aria-valuemax="${T.ende}"></div><div class="jetzt"></div></section>`;
+  if(WEB)mf.bindeKnopf();
   profil(t);mal('[data-r]',b=>{t.route=b.dataset.r;gpsAus();speichern()})
 },
 zeitplan(t){
@@ -224,7 +225,7 @@ let tt;function toast(s){const e=$('#toast'),d=$('#dlg');(d.open?d:document.body
 async function kopiere(s){try{await navigator.clipboard.writeText(s);toast('Kopiert')}catch{blatt('Kopieren',`<textarea rows="12" readonly>${esc(s)}</textarea>`);$('#dlg textarea').select()}}
 addEventListener('hashchange',()=>{offenPunkt=null;packInfo=null;zeige()});
 
-const mf=mitfahrt({zeige,toast,blatt,wahl,sichtbar:()=>seite()==='fahrt'&&trip().fest});
+const mf=mitfahrt({zeige:()=>seite()==='tour'?mf.knopfNeu():zeige(),toast,blatt,wahl,sichtbar:()=>['fahrt','tour'].includes(seite())&&trip().fest});
 
 // Plan aus geteiltem Link übernehmen
 const g=new URLSearchParams(location.search).get('plan')?.split('_');
