@@ -1,8 +1,8 @@
-import {TERMINE,PACK,URLAUB,WANDERN,FRAGEN,GO,LINKS,ACHTUNG,SONNE,SCHNEE} from './daten.js';
+import {GROB,TERMINE,PACK,URLAUB,WANDERN,FRAGEN,GO,LINKS,ACHTUNG,SONNE,SCHNEE} from './daten.js';
 import {ic} from './icons.js';
 import {$,$$,esc,eur,zahl,uhr,dauer,tagD,iso,lang,kurz,id,leer,daten,pruef,sichern,lade,sonne,R,trip,termin,tour,bei,hoehe,inSonne,plan,naechte} from './kern.js';
 const WEB=!window.claude; // eigene Adresse: GPS, Offline und Teilen möglich
-const SEITEN={tour:['Tour','berg'],zeitplan:['Plan','plan'],kasse:['Kasse','kasse'],packliste:['Packen','pack'],check:['Check','check']};
+const SEITEN={tour:['Tour','berg'],zeitplan:['Plan','plan'],fahrt:['Fahrt','auto'],packliste:['Packen','pack'],check:['Check','check']};
 const seite=()=>SEITEN[location.hash.slice(1)]?location.hash.slice(1):'tour';
 let saison='winter',welt=null,sim={m:null,an:false},offenTag=null,offenPunkt=null,packTab=0,packInfo=null,stand='',live=null;
 const el=$('#main'),box=$('#szene');
@@ -16,11 +16,11 @@ const ring=(a,b)=>`<svg class="ring" viewBox="0 0 54 54" role="img" aria-label="
 
 /* ---------- Rahmen ---------- */
 function zeige(){
-  const t=trip(),s=seite(),alt=$('#tafel')?.scrollTop||0,gleich=el.dataset.s===s+t.id;
+  const t=trip(),s=!trip().fest&&seite()==='fahrt'?'tour':seite(),alt=$('#tafel')?.scrollTop||0,gleich=el.dataset.s===s+t.id;
   sim.an=false;document.title=t.name;
   $('#tourknopf').innerHTML=ic('berg')+`<span>${s==='tour'?'Touren':esc(t.name)}</span>`+ic('runter');
   $('#glocke').hidden=!t.fest;$('#glocke').innerHTML=ic('glocke');$('#glocke').classList.add('punkt');$('#glocke').dataset.n=ACHTUNG.length;$('#mehr').innerHTML=ic('mehr');$('#jahr').hidden=!t.fest;$('#jahr').innerHTML=ic(saison==='winter'?'sonne':'schlitten');$('#jahr').ariaLabel=saison==='winter'?'Sommer zeigen':'Winter zeigen';
-  $('#dock').innerHTML=Object.entries(SEITEN).map(([k,[n,i]])=>`<a href="#${k}"${k===s?' aria-current="page"':''} aria-label="${!t.fest&&k==='check'?'Notizen':n}">${ic(!t.fest&&k==='check'?'notiz':i)}<span>${!t.fest&&k==='check'?'Notizen':n}</span></a>`).join('');
+  $('#dock').innerHTML=Object.entries(SEITEN).filter(([k])=>t.fest||k!=='fahrt').map(([k,[n,i]])=>`<a href="#${k}"${k===s?' aria-current="page"':''} aria-label="${!t.fest&&k==='check'?'Notizen':n}">${ic(!t.fest&&k==='check'?'notiz':i)}<span>${!t.fest&&k==='check'?'Notizen':n}</span></a>`).join('');
   document.body.classList.toggle('mit-tafel',s!=='tour');el.dataset.s=s+t.id;
   SEITE[s](t);if(gleich&&$('#tafel'))$('#tafel').scrollTop=alt;
   buehne(t)}
@@ -93,9 +93,9 @@ tour(t){
     if(g){const z=g.p.map(p=>p[2]),a=Math.min(...z),b=Math.max(...z);$('#hp').innerHTML=`<path fill="none" stroke="#8df24f" stroke-width="3" vector-effect="non-scaling-stroke" d="M${z.map((h,i)=>(i/(z.length-1)*600).toFixed(1)+' '+(64-(h-a)/(b-a||1)*58).toFixed(1)).join('L')}"/>`}
     $('#gpx').onchange=e=>gpx(t,e.target.files[0]);return}
   const T=tour(t),r=R[t.route];
-  el.innerHTML=`<div id="held"><h1>Herzogstand</h1><p>${zeitraum(t)}</p><div class="umsch glas" role="group" aria-label="Route"><button data-r="a" aria-pressed="${t.route==='a'}">Walchensee</button><button data-r="b" aria-pressed="${t.route==='b'}">Plan B</button></div>
+  el.innerHTML=`<div id="held"><h1>Herzogstand</h1><p>${GROB?'Ende Januar, Anfang Februar':zeitraum(t)}</p><div class="umsch glas" role="group" aria-label="Route"><button data-r="a" aria-pressed="${t.route==='a'}">Walchensee</button><button data-r="b" aria-pressed="${t.route==='b'}">Plan B</button></div>
     <div class="werte"><div><span>${ic('hoch')}Aufstieg</span><b>${r.up} m</b></div><div><span>${ic('uhr')}Unterwegs</span><b>${dauer(T.ende-t.los).replace(' Std.',' h')}</b></div><div><span>${ic('laenge')}Strecke</span><b>${(r.len*2/1000).toFixed(1).replace('.',',')} km</b></div></div></div>
-   <div id="karten"><a class="karte gruen" href="#zeitplan"><span class="oben">Los geht es in ${ic('plan')}</span><b>${count[0]}</b><span>${count[1]}</span></a><a class="karte glas" href="#zeitplan"><span class="oben">Gipfel um ${ic('gipfel')}</span><b>${uhr(T.gipfel)}</b><span class="matt">Sonne bis ${uhr(T.u)}</span></a></div>
+   <div id="karten"><a class="karte gruen" href="#zeitplan"><span class="oben">${GROB?'Grobes Ziel':'Los geht es in'} ${ic('plan')}</span><b>${GROB&&n>1?'ca. ':''}${count[0]}</b><span>${GROB&&n>1?`Tage, noch nicht fix`:count[1]}</span></a><a class="karte glas" href="#zeitplan"><span class="oben">Gipfel um ${ic('gipfel')}</span><b>${uhr(T.gipfel)}</b><span class="matt">Sonne bis ${uhr(T.u)}</span></a></div>
    <section id="spieler" class="glas"><button id="play" aria-label="Route abspielen">${ic('play')}</button><div id="profil" role="slider" tabindex="0" aria-label="Uhrzeit auf der Tour" aria-valuemin="${T.s[0].a}" aria-valuemax="${T.ende}"></div><div class="jetzt"></div></section>`;
   profil(t);mal('[data-r]',b=>{t.route=b.dataset.r;gpsAus();speichern()})
 },
@@ -105,12 +105,13 @@ zeitplan(t){
   const X=m=>(m-420)/(1080-420)*100;
   tafel(`<div class="kopf"><h2>${esc(d.titel)}</h2><div><button class="rund flach" id="neup" aria-label="Punkt hinzufügen">${ic('plus')}</button><button class="rund flach" id="kop" aria-label="Plan für WhatsApp kopieren">${ic('kopie')}</button><button class="rund flach" id="ein" aria-label="Plan einstellen">${ic('regler')}</button></div></div>
    <div class="tabs">${P.map((x,i)=>`<button class="tab" data-t="${i}" aria-pressed="${i===offenTag}">${x.d.toLocaleDateString('de-DE',{weekday:'short'})}<b>${x.d.getDate()}.</b></button>`).join('')}</div>
+   ${GROB&&t.fest?'<p class="k matt">Grober Plan. Das Wochenende steht noch nicht fest.</p>':''}
    ${d.berg?`<div class="licht" role="img" aria-label="Unterwegs ${uhr(t.los)} bis ${uhr(T.ende)}, Sonne ${uhr(T.a)} bis ${uhr(T.u)}"><i style="left:${X(t.los)}%;width:${Math.min(100,X(T.ende))-X(t.los)}%"></i><span class="o" style="left:${(X(t.los)+Math.min(100,X(T.ende)))/2}%">${T.puffer>=30?`${Math.round(T.puffer)} Min. Puffer`:'Zu knapp, früher starten'}</span><span style="left:${X(T.a)+3}%">${uhr(T.a)}</span><span style="left:${X(T.u)-3}%">${uhr(T.u)}</span></div>`:''}
    ${L.length?`<ol class="zeit">${L.map((x,i)=>`<li class="${x.top?'top':''}${offenPunkt===i?' an':''}"><button data-p="${i}" aria-expanded="${offenPunkt===i}"><span class="kn">${ic(x.i)}</span><b>${esc(x.b)}</b><time>${uhr(x.m)}</time></button>${offenPunkt===i&&(x.k||x.id)?`<p>${esc(x.k||'')}${x.id?`<button class="pille" style="background:var(--flaeche)" data-weg="${esc(x.id)}">${ic('weg')}Entfernen</button>`:''}</p>`:''}</li>`).join('')}</ol>`:'<p class="matt">Noch leer. Mit dem Plus den ersten Punkt anlegen.</p>'}`);
   mal('[data-t]',b=>{offenTag=+b.dataset.t;offenPunkt=null;zeige();$('#tafel').scrollTop=0});
   mal('[data-p]',b=>{const i=+b.dataset.p;offenPunkt=offenPunkt===i?null:i;if(L[i].sim!=null)sim.m=L[i].sim;zeige();$(`[data-p="${i}"]`)?.focus({preventScroll:true})});
   mal('[data-weg]',b=>{t.eigene=t.eigene.filter(x=>x.id!==b.dataset.weg);offenPunkt=null;speichern()});
-  $('#kop').onclick=()=>kopiere(`${t.name}, ${zeitraum(t)}\n\n`+P.map((q,i)=>`*${lang(q.d)}*\n`+[...q.p,...t.eigene.filter(x=>x.tag===i)].sort((a,b)=>a.m-b.m).map(x=>`${uhr(x.m)} ${x.b}`).join('\n')).join('\n\n'));
+  $('#kop').onclick=()=>kopiere(`${t.name}, ${GROB&&t.fest?'grobes Ziel ':''}${zeitraum(t)}\n\n`+P.map((q,i)=>`*${lang(q.d)}*\n`+[...q.p,...t.eigene.filter(x=>x.tag===i)].sort((a,b)=>a.m-b.m).map(x=>`${uhr(x.m)} ${x.b}`).join('\n')).join('\n\n'));
   $('#ein').onclick=()=>einstellen(t);
   $('#neup').onclick=()=>{blatt('Neuer Punkt',`<form class="form"><label>Was<input id="p-b" required maxlength="80"></label><label>Uhrzeit<input id="p-m" type="time" value="12:00" required></label><button class="pille voll">Hinzufügen</button></form>`);$('#dlg form').onsubmit=e=>{e.preventDefault();const[h,m]=$('#p-m').value.split(':');t.eigene.push({id:id(),tag:offenTag,m:+h*60+ +m,b:$('#p-b').value.trim()});$('#dlg').close();speichern()}}
 },
@@ -130,6 +131,16 @@ kasse(t){
   $('#einl').onclick=()=>kopiere(`*${t.name}, ${zeitraum(t)}*\n\nWer ist dabei? Rund ${eur(pp)} pro Person für ${n} ${n===1?'Nacht':'Nächte'}, Frühstück und Abendessen. Der genaue Preis kommt mit dem Hotelangebot.${t.fest?' Sprit teilt jedes Auto unter sich.\n\nRund 940 Höhenmeter im Schnee, hoch und runter nur zu Fuß. Pflicht: Schuhspikes, Gamaschen, Regenhose, feste Schuhe.':''}\n\nBitte schreiben: dabei, vielleicht oder raus, ob du jemanden mitbringst und ob du fährst.`);
   $('#erin').onclick=()=>{const o=da.filter(c=>c.name&&(+c.gezahlt||0)<pp*(1+(+c.plus||0)));kopiere(o.length?`Für ${t.name} fehlt noch:\n${o.map(c=>`${c.name}: ${eur(pp*(1+(+c.plus||0))-(+c.gezahlt||0))}`).join('\n')}\n\nDanke euch!`:`${t.name}: Alle haben bezahlt. Danke euch!`)}
 },
+fahrt(t){
+  const sitz=i=>`<span class="kreis" style="${i<4?'background:#fff;color:#1f4534':'background:none;border:2px dashed #ffffff80'}">${ic('person')}</span>`;
+  tafel(`<div class="kopf"><h2>Fahrt</h2><div><a class="pille" style="background:var(--flaeche)" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('Gießen')}&destination=${encodeURIComponent('Landhotel zum Staffelwirt, Bäcker 7, 83676 Jachenau')}" target="_blank" rel="noopener">${ic('route')}Maps</a></div></div>
+   <p>Jeder schaut selbst, wie er fährt. Sprecht euch in der Gruppe ab.</p>
+   <div class="kachel gruen" style="gap:16px"><span class="oben">Nicos Auto ${ic('auto')}</span><div style="display:flex;gap:8px">${[0,1,2,3,4].map(sitz).join('')}</div><div><h3 style="font-size:22px">4 Leute mit Gepäck</h3><div class="k">5 gehen auch, dann wird es hinten eng.</div></div></div>
+   <div class="raster2"><div class="kachel"><span class="oben">Strecke ${ic('route')}</span><div><b>530 km</b><div class="k matt">ab Gießen, einfach</div></div></div><div class="kachel"><span class="oben">Fahrzeit ${ic('uhr')}</span><div><b>5:15 h</b><div class="k matt">ohne Pause</div></div></div></div>
+   <div class="liste"><h3>Schreibt kurz in die Gruppe</h3>${[['haken','Dabei, vielleicht oder raus?'],['plan','Ende Januar oder Anfang Februar?'],['bett','Samstag direkt heim oder bis Sonntag?'],['auto','Fährst du selbst, wie viele Plätze?']].map(x=>`<div class="zeile"><span class="kreis">${ic(x[0])}</span><b>${x[1]}</b><i></i></div>`).join('')}<button class="pille voll" id="antw">${ic('kopie')}Vorlage kopieren</button></div>
+   <p class="k matt">Was das Hotel kostet, klärt Nico. Der Preis hängt auch davon ab, wie viele wir sind.</p>`);
+  $('#antw').onclick=()=>kopiere('Herzogstand:\nDabei: ja / vielleicht / nein\nWochenende: 29.1. / 5.2. / 12.2.\nHeim: Samstag / Sonntag / egal\nIch fahre selbst: ja, mit ... freien Plätzen / nein, suche Platz')
+},
 packliste(t){
   const B=t.fest?PACK:t.typ==='wandern'?WANDERN:URLAUB,A=[...B,{n:'Eigenes',i:'plus',g:t.mehr.map(x=>[x.id,x.b,'',0,'',1])}];packTab=Math.min(packTab,A.length-1);
   const alle=A.flatMap(g=>g.g),fertig=alle.filter(x=>t.pack[x[0]]).length,g=A[packTab];
@@ -146,11 +157,11 @@ check(t){
   if(!t.fest){tafel(`<h2>Notizen</h2><textarea id="notiz" rows="12" placeholder="Hotel, Links, Ideen" aria-label="Notizen">${esc(t.notiz)}</textarea><button class="pille" style="background:var(--flaeche)" id="loesch">${ic('weg')}In den Papierkorb</button>`);
     $('#notiz').oninput=e=>{t.notiz=e.target.value;sichern()};$('#loesch').onclick=()=>{const S=daten.S;(S.papierkorb??=[]).push(t);S.trips=S.trips.filter(x=>x!==t);S.cur='herzogstand';sichern();location.hash='tour';zeige();toast(`${t.name} liegt im Papierkorb`)};return}
   const T=tour(t),g=GO.filter(x=>t.go[x[0]]).length,f=FRAGEN.filter((_,i)=>t.fragen[i]).length;
-  const st=start(t),tag=tagD(iso(st),-3),b=TERMINE.find(x=>x.id==='b');
+  const st=start(t),tag=tagD(iso(st),-3),b=[...TERMINE].sort((x,y)=>x.start<y.start?-1:1).find(x=>x.start>termin(t).start);
   tafel(`<div class="kopf"><h2>Schnee und Sonne</h2></div>
    <div class="raster2"><a class="kachel gruen" href="${SCHNEE.url}" target="_blank" rel="noopener"><span class="oben">Schnee oben ${ic('schlitten')}</span><div><b>${SCHNEE.cm} cm</b><div class="k">Stand ${SCHNEE.am}, live ansehen</div></div></a><button class="kachel" id="sonn"><span class="oben">Sonne im Februar ${ic('sonne')}</span><div><b>64 %</b><div class="k matt">der Tage, 2016 bis 2026</div></div></button></div>
    <div id="wetter"></div>
-   <div class="pzeile"><button class="zeile" data-i="regel" aria-expanded="${packInfo==='regel'}"><span class="kreis" style="background:var(--gelb);color:#2c2405">${ic('plan')}</span><span><b>Entscheidung am ${tag.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</b><small>Fahren oder verschieben</small></span>${ic('runter')}</button><i></i>${packInfo==='regel'?`<p class="mehrtext"><b style="color:#fff">Fahren:</b> mindestens 40 cm Schnee oben, 4 Stunden Sonne am Wandertag und Lawinenstufe 1 oder 2.<br><br><b style="color:#fff">Verschieben:</b> ${t.termin==='b'?'wenn eins davon fehlt.':`wenn eins davon fehlt, auf ${b.name}.`} Dafür im Hotel vorher die Stornofrist klären.</p>`:''}</div>
+   <div class="pzeile"><button class="zeile" data-i="regel" aria-expanded="${packInfo==='regel'}"><span class="kreis" style="background:var(--gelb);color:#2c2405">${ic('plan')}</span><span><b>Entscheidung am ${tag.toLocaleDateString('de-DE',{weekday:'long',day:'numeric',month:'long'})}</b><small>Fahren oder verschieben</small></span>${ic('runter')}</button><i></i>${packInfo==='regel'?`<p class="mehrtext"><b style="color:#fff">Fahren:</b> mindestens 40 cm Schnee oben, 4 Stunden Sonne am Wandertag und Lawinenstufe 1 oder 2.<br><br><b style="color:#fff">Verschieben:</b> ${!b?'wenn eins davon fehlt.':`wenn eins davon fehlt, auf ${b.name}.`} Dafür im Hotel vorher die Stornofrist klären.</p>`:''}</div>
    <div class="kopf"><h2>Gehen wir hoch?</h2>${ring(g,GO.length)}</div>
    <div class="liste">${GO.map(x=>`<div class="pzeile"><button class="zeile${t.go[x[0]]?' an':''}" data-g="${x[0]}" role="checkbox" aria-checked="${!!t.go[x[0]]}"><span class="hak">${ic('haken')}</span><b>${x[1]}</b><i></i></button><span class="seite">${x[2]?`<button class="rund" style="width:36px;height:44px" data-i="${x[0]}" aria-label="Info">${ic('info')}</button>`:''}</span>${packInfo===x[0]?`<p class="mehrtext">${x[2]}</p>`:''}</div>`).join('')}</div>
    <div class="raster3">${LINKS.map(l=>`<a class="link" href="${l[2]}" target="_blank" rel="noopener">${ic(l[0])}${l[1]}</a>`).join('')}</div>
@@ -174,11 +185,11 @@ function einstellen(t){
     $('#z-a').onchange=e=>{if(e.target.value){t.start=e.target.value;if(t.ende<t.start)t.ende=t.start;speichern()}};$('#z-b').onchange=e=>{if(e.target.value){t.ende=e.target.value<t.start?t.start:e.target.value;speichern()}};return}
   const T=tour(t);
   blatt('Plan einstellen',`<div class="liste">${TERMINE.map(x=>`<button class="zeile${x.id===t.termin?' an':''}" data-te="${x.id}" aria-pressed="${x.id===t.termin}"><span class="hak">${ic('haken')}</span><span><b>${x.name}</b><small>${x.tipp}</small></span><i></i></button>`).join('')}</div>
-   ${wahl('ta',[[3,'3 Tage'],[2,'2 Tage']],t.tage)}${wahl('he',[['nachts','Nachts heim'],['morgen','Eine Nacht mehr']],t.heim)}${wahl('tp',[[1.15,'Gemütlich'],[1,'Normal'],[.87,'Flott']],t.tempo)}
+   ${wahl('he',[['offen','Offen'],['nachts','Samstag heim'],['morgen','Sonntag heim']],t.heim)}${wahl('tp',[[1.15,'Gemütlich'],[1,'Normal'],[.87,'Flott']],t.tempo)}
    <label class="feld"><span class="reihe"><span>Start am Parkplatz</span><b id="lo" style="color:#fff;font-size:18px">${uhr(t.los)}</b></span><input type="range" id="los" min="450" max="660" step="15" value="${t.los}"></label><p id="erg" class="matt"></p>`);
   const erg=()=>{const T=tour(t);$('#erg').textContent=`Gipfel ${uhr(T.gipfel)}, zurück ${uhr(T.ende)}, Sonne bis ${uhr(T.u)}.${T.puffer<30?' Das ist zu knapp.':''}`};erg();
   const neu=()=>{sim.m=null;offenPunkt=null;speichern();einstellen(t)};
-  mal('[data-te]',b=>{t.termin=b.dataset.te;neu()});mal('[data-ta]',b=>{t.tage=+b.dataset.ta;offenTag=null;neu()});mal('[data-he]',b=>{t.heim=b.dataset.he;offenTag=null;neu()});mal('[data-tp]',b=>{t.tempo=+b.dataset.tp;neu()});
+  mal('[data-te]',b=>{t.termin=b.dataset.te;neu()});mal('[data-he]',b=>{t.heim=b.dataset.he;offenTag=null;neu()});mal('[data-tp]',b=>{t.tempo=+b.dataset.tp;neu()});
   $('#los').oninput=e=>{t.los=+e.target.value;$('#lo').textContent=uhr(t.los);erg()};$('#los').onchange=()=>{sim.m=null;speichern()}}
 function person(t,c,neu){
   blatt(neu||!c.name?'Neue Person':esc(c.name),`<form class="form"><label>Name<input id="c-n" value="${esc(c.name)}" required maxlength="40"></label>${wahl('st',[['dabei','Dabei'],['vielleicht','Vielleicht'],['raus','Raus'],['offen','Offen']],c.status)}<div class="zwei"><label class="feld">Bringt mit<input id="c-p" inputmode="numeric" value="${+c.plus||''}" placeholder="0"></label><label class="feld">Gezahlt, €<input id="c-g" inputmode="decimal" value="${c.gezahlt||''}" placeholder="0"></label></div>${wahl('au',[[1,'Fährt Auto'],[0,'Fährt mit']],c.auto?1:0)}<button class="pille voll">Speichern</button>${neu||!c.name?'':`<button type="button" class="pille" id="c-w">${ic('weg')}Entfernen</button>`}</form>`);
@@ -195,9 +206,9 @@ function neueTour(){const h=iso(new Date());let typ='wandern';blatt('Neue Tour',
     daten.S.trips.push(t);daten.S.cur=t.id;offenTag=null;$('#dlg').close();sichern();if(seite()!=='tour')location.hash='tour';else zeige()}}
 $('#mehr').onclick=()=>{const t=trip(),pk=daten.S.papierkorb||[];
   blatt('Mehr',`<div class="liste">${WEB&&t.fest?`<button class="zeile" id="m-t"><span class="kreis">${ic('teilen')}</span><span><b>Mit der Gruppe teilen</b><small>Link zu Route und Plan</small></span><i></i></button><a class="zeile" href="geo/herzogstand-${t.route==='a'?'walchensee':'kesselberg'}.gpx" download><span class="kreis">${ic('laden')}</span><span><b>GPX laden</b><small>Für Komoot oder Uhr</small></span><i></i></a>`:''}<button class="zeile" id="m-s"><span class="kreis">${ic('sicher')}</span><span><b>Sicherung</b><small>Daten auf ein anderes Gerät holen</small></span><i></i></button>${pk.length?`<button class="zeile" id="m-p"><span class="kreis">${ic('tausch')}</span><b>${esc(pk.at(-1).name)} zurückholen</b><i></i></button>`:''}</div><p class="k matt">${esc(stand)}</p><p class="k matt">Gelände und Luftbilder: Bayerische Vermessungsverwaltung, www.geodaten.bayern.de (CC BY 4.0), bearbeitet. Wege: © OpenStreetMap-Mitwirkende (ODbL). Schnee ist nur dargestellt.</p>`);
-  if($('#m-t'))$('#m-t').onclick=async()=>{const u=location.origin+location.pathname+`?plan=${[t.termin,t.tage,t.heim[0],t.los,t.tempo,t.route].join('_')}#tour`;if(navigator.share)navigator.share({title:t.name,url:u}).catch(()=>{});else kopiere(u)};
+  if($('#m-t'))$('#m-t').onclick=async()=>{const u=location.origin+location.pathname+`?plan=${[t.termin,3,t.heim[0],t.los,t.tempo,t.route].join('_')}#tour`;if(navigator.share)navigator.share({title:t.name,url:u}).catch(()=>{});else kopiere(u)};
   if($('#m-p'))$('#m-p').onclick=()=>{const x=pk.pop();daten.S.trips.push(x);daten.S.cur=x.id;$('#dlg').close();speichern()};
-  $('#m-s').onclick=()=>{blatt('Sicherung',`<div class="form"><p class="matt">Hier kopieren, auf dem anderen Gerät einfügen und laden. Enthält Namen und Beträge.</p><textarea id="s-t" rows="6" aria-label="Sicherungstext">${esc(JSON.stringify(daten.S))}</textarea><div class="zwei"><button class="pille voll" id="s-k">Kopieren</button><button class="pille" style="background:var(--flaeche);justify-content:center" id="s-l">Laden</button></div></div>`);
+  $('#m-s').onclick=()=>{blatt('Sicherung',`<div class="form"><p class="matt">Hier kopieren, auf dem anderen Gerät einfügen und laden. Enthält deine Einträge.</p><textarea id="s-t" rows="6" aria-label="Sicherungstext">${esc(JSON.stringify(daten.S))}</textarea><div class="zwei"><button class="pille voll" id="s-k">Kopieren</button><button class="pille" style="background:var(--flaeche);justify-content:center" id="s-l">Laden</button></div></div>`);
     $('#s-k').onclick=()=>{$('#s-t').select();navigator.clipboard?.writeText($('#s-t').value).then(()=>toast('Kopiert'),()=>{})};
     $('#s-l').onclick=()=>{try{const o=pruef(JSON.parse($('#s-t').value));if(!o)throw 0;daten.S=o;$('#dlg').close();speichern();toast('Geladen')}catch{toast('Das ist keine gültige Sicherung')}}}};
 
@@ -215,7 +226,7 @@ addEventListener('hashchange',()=>{offenPunkt=null;packInfo=null;zeige()});
 
 // Plan aus geteiltem Link übernehmen
 const g=new URLSearchParams(location.search).get('plan')?.split('_');
-if(g?.length===6&&WEB){const t=daten.S.trips.find(x=>x.fest),los=+g[3],tp=+g[4];if(TERMINE.some(x=>x.id===g[0]))t.termin=g[0];t.tage=g[1]==='2'?2:3;t.heim=g[2]==='n'?'nachts':'morgen';if(los>=450&&los<=660)t.los=los;if([1.15,1,.87].includes(tp))t.tempo=tp;if('ab'.includes(g[5]))t.route=g[5];daten.S.cur=t.id;sichern();history.replaceState(null,'',location.pathname+location.hash)}
+if(g?.length===6&&WEB){const t=daten.S.trips.find(x=>x.fest),los=+g[3],tp=+g[4];if(TERMINE.some(x=>x.id===g[0]))t.termin=g[0];t.heim={n:'nachts',m:'morgen'}[g[2]]||'offen';if(los>=450&&los<=660)t.los=los;if([1.15,1,.87].includes(tp))t.tempo=tp;if('ab'.includes(g[5]))t.route=g[5];daten.S.cur=t.id;sichern();history.replaceState(null,'',location.pathname+location.hash)}
 zeige();lade(zeige,s=>stand=s);
 if(WEB&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 if(WEB){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);const a=document.createElement('link');a.rel='apple-touch-icon';a.href='icon.png';document.head.append(a)}

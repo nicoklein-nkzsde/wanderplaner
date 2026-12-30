@@ -14,14 +14,15 @@ const id=()=>Math.random().toString(36).slice(2,9);
 
 /* ---------- Speicher ---------- */
 const leer=n=>({id:id(),name:n,status:'offen',plus:0,auto:false,gezahlt:0});
-const start=()=>({v:1,cur:'herzogstand',trips:[{id:'herzogstand',name:'Herzogstand',ort:'Walchensee',fest:true,termin:'a',tage:3,heim:'nachts',los:525,tempo:1,route:'a',eigene:[],pack:{},go:{},fragen:{},mehr:[],notiz:'',
+const start=()=>({v:1,cur:'herzogstand',trips:[{id:'herzogstand',name:'Herzogstand',ort:'Walchensee',fest:true,stand:2,termin:'a',heim:'offen',los:525,tempo:1,route:'a',eigene:[],pack:{},go:{},fragen:{},mehr:[],notiz:'',
   crew:[{...leer('Nico'),status:'dabei'},...Array.from({length:9},()=>leer(''))],
   kasse:{personen:10,nacht:45,essen:25,puffer:10,verbrauch:7.5,sprit:1.8,proauto:4}}]});
 const PRIV=['crew','kasse'];
 let S=start(),db=null,bereit=false,laeuft=false,offen=false,timer,modus='lokal';
 const KEY='wanderplaner-v1';
 const lokal={lies(){try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}},schreib(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{return false}}};
-const pruef=o=>o&&Array.isArray(o.trips)&&o.trips.some(t=>t.fest)?o:null;
+const pruef=o=>{if(!o||!Array.isArray(o.trips)||!o.trips.some(t=>t.fest))return null;
+  for(const t of o.trips)if(t.fest&&t.stand!==2){t.stand=2;t.heim='offen';delete t.tage;if(!TERMINE.some(x=>x.id===t.termin))t.termin='a'}return o};
 let melder=()=>{};const melde=t=>melder(t);
 function sichern(){lokal.schreib();if(!bereit)return;clearTimeout(timer);timer=setTimeout(raus,500)}
 async function raus(){
@@ -60,7 +61,7 @@ function aufunter(d){let a,u;for(let m=300;m<1260;m++){const e=sonne(d,m).el>-.0
 const R=await(await fetch('geo/route.json')).json();
 const trip=()=>S.trips.find(t=>t.id===S.cur)||S.trips[0];
 const termin=t=>TERMINE.find(x=>x.id===t.termin)||TERMINE[0];
-const wandertag=t=>tagD(termin(t).start,2);
+const wandertag=t=>tagD(termin(t).start,1);
 function tour(t){
   const r=R[t.route],hf=r.hut/r.len,b=t.route==='a'?{h:180,r:120}:{h:165,r:105},p=t.tempo;let m=t.los;const s=[];
   const add=(d,f0,f1,n)=>{s.push({a:m,b:m+d,f0,f1,n});m+=d};
@@ -79,22 +80,20 @@ function plan(t){
   const ruhe=d=>[4,5].includes(d.getDay());
   const abend=d=>ruhe(d)?e(1080,'essen','Abendessen auswärts','Die Hotelküche hat Donnerstag und Freitag Ruhetag. Tisch reservieren oder beim Anruf fragen, ob sie für euch kochen.'):e(1080,'essen','Abendessen im Hotel','Warme Küche bis 19:30 Uhr.');
   const lage=e(1020,'lawine','Lawinenbericht prüfen','Kommt täglich um 17 Uhr. Dann entscheiden: Gipfel, nur Berggasthaus, Plan B oder Talrunde.',1);
-  const d0=tagD(s),d1=tagD(s,1);
-  if(t.tage==3){
-    o.push({d:d0,titel:'Anreise',p:[e(600,'auto','Los in Gießen','530 km, rund 5:15 Std. reine Fahrzeit. Eine Pause auf halber Strecke.'),e(975,'bett','Ankunft im Hotel','Landhotel zum Staffelwirt, Bäcker 7, Jachenau.'),abend(d0),e(1260,'leute','Ausklingen lassen')]});
-    o.push({d:d1,titel:'Chillen',p:[e(540,'tasse','Frühstück'),e(645,'see','Runde am Walchensee','Von Niedernach am Ufer Richtung Sachenbach und zurück, so weit alle Lust haben.'),e(870,'schlitten','Rodeln oder Sauna','Naturrodelweg in Wieden, 600 m. Eigene Schlitten mitbringen. Oder die Sauna im Hotel.'),lage,abend(d1),e(1185,'pack','Rucksack packen','Spikes einmal anprobieren.'),e(1320,'schlaf','Schlafen')]})}
-  else o.push({d:d1,titel:'Anreise',p:[e(420,'auto','Los in Gießen','530 km, rund 5:15 Std. reine Fahrzeit.'),e(795,'bett','Ankunft im Hotel','Landhotel zum Staffelwirt, Bäcker 7, Jachenau.'),e(870,'see','Runde am Walchensee'),lage,abend(d1),e(1260,'schlaf','Schlafen')]});
+  const d0=tagD(s);
+  o.push({d:d0,titel:'Anreise und chillen',p:[e(420,'auto','Los in Gießen','530 km, rund 5:15 Std. reine Fahrzeit plus Pause.'),e(795,'bett','Ankunft im Hotel','Landhotel zum Staffelwirt, Bäcker 7, Jachenau. Ab wann die Zimmer frei sind, klärt Nico.'),e(870,'see','Chillen und Umgebung anschauen','Walchensee, Rodeln in Wieden oder Sauna im Hotel.'),lage,abend(d0),e(1185,'pack','Rucksack packen','Spikes einmal anprobieren.'),e(1320,'schlaf','Schlafen')]});
   const g=t.route==='a',w=T.s,L=t.los,h=(m,...r)=>({...e(m,...r),sim:m});
   const p=[e(L-105,'tasse','Frühstück','Vorher mit dem Hotel absprechen, dass es so früh geht.'),e(L-65,'auto','Los am Hotel','20 km über die Mautstraße am Walchensee. Im Winter 40 Minuten einplanen.'),
     e(L-20,'park',g?'Parkplatz Am Tanneneck':'Parkplatz P24 Kesselberg','Umziehen, Gamaschen und Spikes griffbereit.'),h(L,'fuss','Aufstieg',g?'Pfad H2 ab Talstation, 803 m.':'Reitweg ab Passhöhe, 856 m.'),
     h(w[0].b,'huette','Berggasthaus, 1.575 m','30 Minuten Pause. Hier entscheiden, ob der Gipfel drin ist.'),h(w[2].b,'gipfel','Gipfel, 1.731 m','40 Minuten Aussicht in der Sonne.'),h(w[3].b,'fuss','Abstieg','Kurze Pause am Berggasthaus, dann runter.'),
     e(T.umkehr,'lawine','Spätestens runter','Wer dann noch am Gipfel ist, kommt im Dunkeln an.',1),h(T.ende,'park','Zurück am Auto',T.puffer>=0?`${Math.round(T.puffer)} Minuten vor Sonnenuntergang. Trockene Sachen anziehen.`:'Nach Sonnenuntergang. Früher starten oder am Berggasthaus umdrehen.'),e(T.ende+50,'essen','Warm essen','Zum Beispiel in Kochel.')];
   if(t.heim==='nachts')p.push(e(T.ende+115,'auto','Heimfahrt','533 km, rund 5:25 Std. plus Pause. Alle zwei Stunden Fahrer wechseln.'),e(T.ende+470,'huette','Zurück in Gießen'));
-  else p.push(e(T.ende+115,'bett','Noch eine Nacht im Hotel'));
+  else if(t.heim==='morgen')p.push(e(T.ende+115,'bett','Noch eine Nacht im Hotel'));
+  else p.push(e(T.ende+115,'tausch','Heim oder noch eine Nacht','Noch offen. Hängt vom Hotelpreis ab und davon, wie viele wir sind. Direkt heim heißt Ankunft gegen Mitternacht.'));
   o.push({d:T.d,titel:'Wandertag',p,berg:true});
-  if(t.heim!=='nachts')o.push({d:tagD(iso(T.d),1),titel:'Heimfahrt',p:[e(540,'tasse','Frühstück'),e(630,'auto','Los am Hotel'),e(990,'huette','Zurück in Gießen')]});
+  if(t.heim!=='nachts')o.push({d:tagD(iso(T.d),1),titel:t.heim==='morgen'?'Heimfahrt':'Heimfahrt, falls wir bleiben',p:[e(540,'tasse','Frühstück'),e(630,'auto','Los am Hotel'),e(990,'huette','Zurück in Gießen')]});
   return o}
-const naechte=t=>t.fest?(t.tage-1)+(t.heim==='nachts'?0:1):Math.max(0,plan(t).length-1);
+const naechte=t=>t.fest?(t.heim==='nachts'?1:2):Math.max(0,plan(t).length-1);
 
 
 const l0=pruef(lokal.lies());if(l0)S=l0;

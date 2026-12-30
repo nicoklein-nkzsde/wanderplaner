@@ -1,8 +1,10 @@
 // Fakten zur Herzogstand-Tour, Stand 28.12.2026
+// Termin ist noch ein grobes Ziel. Sobald er fest ist: GROB auf false.
+export const GROB=true;
 export const TERMINE=[
- {id:'a',start:'2027-02-05',name:'Fr 5. bis So 7. Februar',tipp:'Empfehlung',warum:'Vor den bayerischen Faschingsferien. Das Berggasthaus hat im Winter Freitag bis Sonntag offen.'},
- {id:'b',start:'2027-02-12',name:'Fr 12. bis So 14. Februar',tipp:'Ausweichtermin',warum:'Letztes Wochenende der Faschingsferien, Straßen und Zimmer voller.'},
- {id:'c',start:'2027-02-04',name:'Do 4. bis Sa 6. Februar',tipp:'Sonntag zum Ausschlafen',warum:'Kostet zwei Urlaubstage. Die Hotelküche hat Donnerstag und Freitag Ruhetag, also an beiden Abenden.'}];
+ {id:'a',start:'2027-02-05',name:'Fr 5. bis So 7. Februar',tipp:'Aktuelles Ziel'},
+ {id:'d',start:'2027-01-29',name:'Fr 29. bis So 31. Januar',tipp:'Eine Woche früher'},
+ {id:'b',start:'2027-02-12',name:'Fr 12. bis So 14. Februar',tipp:'Ausweichtermin'}];
 
 export const PACK=[
  {n:'Pflicht',i:'stern',g:[
@@ -41,12 +43,12 @@ export const WANDERN=[{n:'Anziehen',i:'jacke',g:[['schuh','Eingelaufene Wandersc
 export const FRAGEN=[
  'Habt ihr das ganze Wochenende geöffnet und Zimmer für etwa 10 Leute?',
  'Wie viele Zimmer und Betten sind es, inklusive Ferienwohnung?',
- 'Was kostet die Nacht pro Person mit Frühstück? Gibt es einen Gruppenpreis?',
+ 'Was kosten eine und zwei Nächte pro Person mit Frühstück? Gibt es einen Gruppenpreis?',
  'Donnerstag und Freitag ist Ruhetag: Könnt ihr für uns am Freitag trotzdem kochen?',
  'Geht am Wandertag Frühstück schon um 7:00 Uhr oder ein Frühstück zum Mitnehmen?',
  'Bis wann muss die genaue Personenzahl stehen, und wie sind die Stornoregeln?',
  'Wie hoch ist die Anzahlung?',
- 'Können wir die Sauna am Samstag nutzen?'];
+ 'Ab wann können wir am Freitag rein, und können wir die Sauna nutzen?'];
 
 export const GO=[
  ['law','Lawinenstufe 1 oder 2','Kommt täglich um 17 Uhr, Region Bayerische Voralpen. Ab Stufe 3 bleibt die ganze Tour im Tal.'],
@@ -68,7 +70,7 @@ export const ACHTUNG=[
  ['lawine','Gipfel nur bei guter Lage','Oberhalb des Berggasthauses kann der Hang bei viel Schnee lawinengefährlich sein. Festes Ziel ist das Berggasthaus auf 1.575 m. Ab Lawinenstufe 3 bleiben wir im Tal.'],
  ['bett','Hotel hat nur 4 Zimmer','Gelistet sind 9 Betten plus eine Ferienwohnung. Bei 10 Leuten schnell anrufen: 08043 918785.'],
  ['essen','Freitag keine Hotelküche','Donnerstag und Freitag ist Ruhetag. Abendessen am Freitag extra planen.'],
- ['auto','Lange Heimfahrt','Nach der Wanderung noch rund 5:25 Std. fahren. Zwei Fahrer pro Auto oder eine Nacht dranhängen.']];
+ ['auto','Lange Heimfahrt','Wer am Samstag direkt heimfährt, sitzt nach der Wanderung noch rund 5:25 Std. im Auto. Dann zwei Fahrer pro Auto. Sonst eine Nacht länger bleiben.']];
 
 // Sonnenstunden je Tag, 1. bis 14. Februar, Open-Meteo (ERA5) für den Herzogstand
 export const SONNE={2016:[4.5,5.8,0,4.9,5.5,8.9,4.5,8.3,3.9,4.3,9.2,8.3,5.6,8.7],2017:[1.3,7.5,8,5.5,5,0,7,3.5,8,9.2,9.2,9.2,9.3,9.4],2018:[0,4.8,3.5,8.6,7.6,8.9,6.7,4.2,9.1,5.1,3.2,2.2,9.3,9.4],2019:[2.8,4.2,0,8.3,8.9,8.9,5.4,9,5.4,7.2,0,0,9.3,9.4],2020:[8,2.8,0,4.8,.8,8.9,9,9,9.1,4.3,4.2,7.2,8.4,2.3],2021:[2.4,2.9,3,8.9,8.9,8.5,3,8.8,.6,0,7.1,9.3,9.4,9.4],2022:[.7,0,7.7,8.9,8.8,4.4,5.3,3.6,9.1,9.2,3,9.3,9.3,9.4],2023:[3.1,0,3.4,0,3.4,2.8,9,9,9.1,9.2,5,7.1,9.3,9.4],2024:[0,1.3,8.8,7.6,8.9,8.9,7.6,2.9,2,1.1,0,9,9.3,7.5],2025:[6.9,8.8,8.8,8.9,8.9,8.2,8.2,8.8,7.5,7.1,3.7,5.8,3.7,0],2026:[6,8.7,8.8,6.4,6.2,2.5,6.6,7.5,9.1,7.1,1.1,6,9.1,1.1]};

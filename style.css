@@ -74,7 +74,8 @@ input,select,textarea{width:100%;min-height:50px;border:1px solid transparent;bo
 #karten{display:none}#spieler{bottom:calc(var(--su) + 94px);padding:10px 16px 10px 10px;gap:12px;grid-template-columns:auto minmax(0,1fr) auto}#play{width:56px;height:56px}.jetzt{gap:8px}.jetzt b{font-size:22px;min-width:58px}
 #tafel{left:0;right:0;width:auto;top:34dvh;bottom:0;border-radius:32px 32px 0 0;padding:22px 18px calc(var(--su) + 112px)}.tabs{margin-inline:-18px;padding-inline:18px}
 #dock{bottom:calc(var(--su) + 14px)}#dock a{padding:0 14px}
-dialog{margin:auto auto calc(var(--su) + 12px)}}
+dialog{margin:auto auto calc(var(--su) + 12px)}
+.mit-tafel .lbl.ziel{display:none}.mit-tafel #tourknopf{max-width:calc(100% - 180px);overflow:hidden}}
 @media(max-width:380px){#dock a{min-width:46px;padding:0 12px}.jetzt small{display:none}}
 /* Handy quer */
 @media(max-height:520px) and (min-aspect-ratio:1/1){:root{--rand:14px}
