@@ -1,5 +1,6 @@
 import {GROB,TERMINE,PACK,URLAUB,WANDERN,FRAGEN,GO,LINKS,ACHTUNG,SONNE,SCHNEE} from './daten.js';
 import {ic} from './icons.js';
+import {mitfahrt,SPEICHER} from './mitfahrt.js';
 import {$,$$,esc,eur,zahl,uhr,dauer,tagD,iso,lang,kurz,id,leer,daten,pruef,sichern,lade,sonne,R,trip,termin,tour,bei,hoehe,inSonne,plan,naechte} from './kern.js';
 const WEB=!window.claude; // eigene Adresse: GPS, Offline und Teilen möglich
 const SEITEN={tour:['Tour','berg'],zeitplan:['Plan','plan'],fahrt:['Fahrt','auto'],packliste:['Packen','pack'],check:['Check','check']};
@@ -132,14 +133,10 @@ kasse(t){
   $('#erin').onclick=()=>{const o=da.filter(c=>c.name&&(+c.gezahlt||0)<pp*(1+(+c.plus||0)));kopiere(o.length?`Für ${t.name} fehlt noch:\n${o.map(c=>`${c.name}: ${eur(pp*(1+(+c.plus||0))-(+c.gezahlt||0))}`).join('\n')}\n\nDanke euch!`:`${t.name}: Alle haben bezahlt. Danke euch!`)}
 },
 fahrt(t){
-  const sitz=i=>`<span class="kreis" style="${i<4?'background:#fff;color:#1f4534':'background:none;border:2px dashed #ffffff80'}">${ic('person')}</span>`;
-  tafel(`<div class="kopf"><h2>Fahrt</h2><div><a class="pille" style="background:var(--flaeche)" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('Gießen')}&destination=${encodeURIComponent('Landhotel zum Staffelwirt, Bäcker 7, 83676 Jachenau')}" target="_blank" rel="noopener">${ic('route')}Maps</a></div></div>
-   <p>Jeder schaut selbst, wie er fährt. Sprecht euch in der Gruppe ab.</p>
-   <div class="kachel gruen" style="gap:16px"><span class="oben">Nicos Auto ${ic('auto')}</span><div style="display:flex;gap:8px">${[0,1,2,3,4].map(sitz).join('')}</div><div><h3 style="font-size:22px">4 Leute mit Gepäck</h3><div class="k">5 gehen auch, dann wird es hinten eng.</div></div></div>
-   <div class="raster2"><div class="kachel"><span class="oben">Strecke ${ic('route')}</span><div><b>530 km</b><div class="k matt">ab Gießen, einfach</div></div></div><div class="kachel"><span class="oben">Fahrzeit ${ic('uhr')}</span><div><b>5:15 h</b><div class="k matt">ohne Pause</div></div></div></div>
-   <div class="liste"><h3>Schreibt kurz in die Gruppe</h3>${[['haken','Dabei, vielleicht oder raus?'],['plan','Ende Januar oder Anfang Februar?'],['bett','Samstag direkt heim oder bis Sonntag?'],['auto','Fährst du selbst, wie viele Plätze?']].map(x=>`<div class="zeile"><span class="kreis">${ic(x[0])}</span><b>${x[1]}</b><i></i></div>`).join('')}<button class="pille voll" id="antw">${ic('kopie')}Vorlage kopieren</button></div>
-   <p class="k matt">Was das Hotel kostet, klärt Nico. Der Preis hängt auch davon ab, wie viele wir sind.</p>`);
-  $('#antw').onclick=()=>kopiere('Herzogstand:\nDabei: ja / vielleicht / nein\nWochenende: 29.1. / 5.2. / 12.2.\nHeim: Samstag / Sonntag / egal\nIch fahre selbst: ja, mit ... freien Plätzen / nein, suche Platz')
+  const an=SPEICHER&&WEB;
+  tafel(`<div class="kopf"><h2>Fahrt</h2><div><a class="pille" style="background:var(--flaeche)" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent('Gießen')}&destination=${encodeURIComponent('Landhotel zum Staffelwirt, Bäcker 7, 83676 Jachenau')}" target="_blank" rel="noopener">${ic('route')}5:15 h</a></div></div>
+   ${an?mf.html():'<p>Anmelden und Plätze eintragen geht auf der Webseite.</p><a class="pille voll" href="https://nicoklein-nkzsde.github.io/wanderplaner/#fahrt" target="_blank" rel="noopener">Webseite öffnen</a>'}`);
+  if(an)mf.binde()
 },
 packliste(t){
   const B=t.fest?PACK:t.typ==='wandern'?WANDERN:URLAUB,A=[...B,{n:'Eigenes',i:'plus',g:t.mehr.map(x=>[x.id,x.b,'',0,'',1])}];packTab=Math.min(packTab,A.length-1);
@@ -177,7 +174,8 @@ check(t){
 }};
 
 /* ---------- Blätter ---------- */
-function blatt(titel,h){const d=$('#dlg');d.innerHTML=`<div class="form"><div class="kopf"><h2>${titel}</h2><button class="rund flach" data-zu aria-label="Schließen">${ic('zu')}</button></div>${h}</div>`;if(!d.open)d.showModal();d.scrollTop=0;mal('[data-zu]',()=>d.close())}
+function blatt(titel,h){const d=$('#dlg');document.body.append($('#toast'));d.innerHTML=`<div class="form"><div class="kopf"><h2>${titel}</h2><button class="rund flach" data-zu aria-label="Schließen">${ic('zu')}</button></div>${h}</div>`;if(!d.open)d.showModal();d.scrollTop=0;mal('[data-zu]',()=>d.close())}
+$('#dlg').addEventListener('close',()=>document.body.append($('#toast')));
 $('#dlg').onclick=e=>{if(e.target===$('#dlg'))e.target.close()};
 const wahl=(n,o,v)=>`<div class="wahl" role="group">${o.map(([w,l])=>`<button type="button" data-${n}="${w}" aria-pressed="${w==v}">${l}</button>`).join('')}</div>`;
 function einstellen(t){
@@ -220,9 +218,11 @@ async function gpx(t,f){if(!f)return;const x=new DOMParser().parseFromString(awa
 async function wetter(d){const n=Math.round((d-tagD(iso(new Date())))/864e5),w=$('#wetter');if(n>15||n<0||!WEB){w.hidden=true;return}
   try{const q=(await(await fetch(`https://api.open-meteo.com/v1/forecast?latitude=47.6135&longitude=11.3085&elevation=1700&daily=temperature_2m_max,sunshine_duration,snowfall_sum,wind_gusts_10m_max&timezone=Europe%2FBerlin&start_date=${iso(d)}&end_date=${iso(d)}`)).json()).daily;
     w.className='raster2';w.innerHTML=[['sonne','Sonne',(q.sunshine_duration[0]/3600).toFixed(1).replace('.',',')+' h'],['wind','Böen',Math.round(q.wind_gusts_10m_max[0])+' km/h'],['berg','Oben',Math.round(q.temperature_2m_max[0])+' °C'],['schlitten','Neuschnee',Math.round(q.snowfall_sum[0])+' cm']].map(([i,n,v])=>`<div class="kachel"><span class="oben">${n} ${ic(i)}</span><b>${v}</b></div>`).join('')}catch{w.hidden=true}}
-let tt;function toast(s){const e=$('#toast');e.textContent=s;e.classList.add('da');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('da'),2800)}
+let tt;function toast(s){const e=$('#toast'),d=$('#dlg');(d.open?d:document.body).append(e);e.textContent=s;e.classList.add('da');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('da'),2800)}
 async function kopiere(s){try{await navigator.clipboard.writeText(s);toast('Kopiert')}catch{blatt('Kopieren',`<textarea rows="12" readonly>${esc(s)}</textarea>`);$('#dlg textarea').select()}}
 addEventListener('hashchange',()=>{offenPunkt=null;packInfo=null;zeige()});
+
+const mf=mitfahrt({zeige,toast,blatt,wahl,sichtbar:()=>seite()==='fahrt'&&trip().fest});
 
 // Plan aus geteiltem Link übernehmen
 const g=new URLSearchParams(location.search).get('plan')?.split('_');

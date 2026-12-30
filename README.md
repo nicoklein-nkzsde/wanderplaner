@@ -13,3 +13,7 @@ Statische Seite ohne Build. Lokal starten: `python3 -m http.server`, dann `http:
 Eingaben (Namen, Zahlungen) liegen nur im Browser, nie in diesem Repo.
 
 Daten: Bayerische Vermessungsverwaltung, www.geodaten.bayern.de (CC BY 4.0, bearbeitet: DGM1, DOM20, DOP40), © OpenStreetMap-Mitwirkende (ODbL), Open-Meteo/ERA5.
+
+## Anmeldung und Mitfahrt
+
+`mitfahrt.js` ist die Oberfläche, `server/Code.gs` das Google Apps Script, das in eine Google-Tabelle schreibt. Der Gruppencode steht nur in den Skripteigenschaften (`GRUPPENCODE`), nicht in diesem Repo.

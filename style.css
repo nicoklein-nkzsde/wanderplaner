@@ -86,3 +86,4 @@ header{top:calc(var(--so) + 10px);left:calc(var(--sl) + 84px)}.rund,.pille{heigh
 #tafel{top:calc(var(--so) + 10px);bottom:calc(var(--su) + 10px);right:calc(var(--sr) + 10px);width:52vw;padding:16px 18px;border-radius:26px;gap:14px;z-index:4}.tabs{margin-inline:-18px;padding-inline:18px}.tab{height:54px}.tab .ic{display:none}
 .mit-tafel .rechts{display:none}}
 @media(prefers-reduced-transparency:reduce){.glas{background:#182425}}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--matt,inherit);text-decoration:underline;text-underline-offset:4px;list-style:none}summary::-webkit-details-marker{display:none}details[open]>summary{margin-bottom:8px}.zwei>.pille{justify-content:center}
