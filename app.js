@@ -230,5 +230,10 @@ const mf=mitfahrt({zeige,toast,blatt,wahl,sichtbar:()=>seite()==='fahrt'&&trip()
 const g=new URLSearchParams(location.search).get('plan')?.split('_');
 if(g?.length===6&&WEB){const t=daten.S.trips.find(x=>x.fest),los=+g[3],tp=+g[4];if(TERMINE.some(x=>x.id===g[0]))t.termin=g[0];t.heim={n:'nachts',m:'morgen'}[g[2]]||'offen';if(los>=450&&los<=660)t.los=los;if([1.15,1,.87].includes(tp))t.tempo=tp;if('ab'.includes(g[5]))t.route=g[5];daten.S.cur=t.id;sichern();history.replaceState(null,'',location.pathname+location.hash)}
 zeige();lade(zeige,s=>stand=s);if(trip().fest)ersterBesuch();
-if(WEB&&'serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(WEB&&'serviceWorker'in navigator&&location.protocol==='https:'){
+  // Neue Fassung: Seite lädt sich selbst neu, aber nie mitten in einer Eingabe
+  const sw=navigator.serviceWorker;let alt=!!sw.controller,neu=false;
+  const laden=()=>{if(neu&&!$('#dlg').open&&!document.body.classList.contains('fuehrung')&&!/INPUT|TEXTAREA/.test(document.activeElement?.tagName))location.reload()};
+  sw.addEventListener('controllerchange',()=>{if(alt)neu=true;alt=true;laden()});setInterval(laden,3000);
+  sw.register('sw.js',{updateViaCache:'none'}).then(r=>{const f=()=>{if(!document.hidden)r.update().catch(()=>{})};document.addEventListener('visibilitychange',f);setInterval(f,300000)}).catch(()=>{})}
 if(WEB){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);const a=document.createElement('link');a.rel='apple-touch-icon';a.href='icon.png';document.head.append(a)}
