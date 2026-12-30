@@ -3,7 +3,7 @@ import {ic} from './icons.js';
 import {$,$$,esc,eur,zahl,id as neueId} from './kern.js';
 import {GROB,TERMINE} from './daten.js';
 export const SPEICHER='https://script.google.com/macros/s/AKfycbySE6Cb32jaHTmhS_jeTiEQlfeFfLFX0uEYS1Tza5ORyTvwK7fPbI8pWeROwa5o-vetQw/exec';                       // Adresse der Web-App
-const KM=1083,K='wanderplaner-ich',WE=[['d','29.1.'],['a','5.2.'],['b','12.2.']];
+const KM=1083,K='wanderplaner-ich';
 let ich=null,leute=null,stand='',laedt=false,uhr=0;
 try{ich=JSON.parse(localStorage.getItem(K))}catch{}
 ich=ich&&ich.id?ich:{id:neueId()+neueId(),schluessel:neueId()+neueId()+neueId(),code:''};
@@ -22,7 +22,7 @@ const netz=e=>/abort|timeout|fetch|network|JSON|Load failed/i.test(e.message+e.n
 
 // Ab zwei Wochen vor dem Termin zählt fest, wer eingetragen ist. Gilt erst, wenn der Termin steht (GROB=false in daten.js).
 const stichtag=new Date(+TERMINE[0].start.slice(0,4),TERMINE[0].start.slice(5,7)-1,TERMINE[0].start.slice(8)-14);
-const fest=()=>!GROB&&Date.now()>=stichtag,tagText=stichtag.toLocaleDateString('de-DE',{day:'numeric',month:'long'});
+const fest=()=>!GROB&&Date.now()>=+stichtag+864e5,tagText=stichtag.toLocaleDateString('de-DE',{day:'numeric',month:'long'});
 const regel=()=>fest()?'Seit zwei Wochen vor dem Termin zählt fest, wer eingetragen ist.':GROB?`Austragen geht bis zwei Wochen vor dem Termin, aktuell wäre das der ${tagText}. Danach zählst du fest dazu.`:`Austragen geht bis zum ${tagText}. Danach zählst du fest dazu.`;
 
 export function mitfahrt({zeige,toast,blatt,wahl,sichtbar}){
@@ -70,18 +70,16 @@ export function mitfahrt({zeige,toast,blatt,wahl,sichtbar}){
     <div class="raster2"><div class="kachel"><span class="oben">Dabei ${ic('leute')}</span><div><b>${da}</b><div class="k matt">${vl?`plus ${vl} vielleicht`:'sicher'}</div></div></div><div class="kachel"><span class="oben">Freie Plätze ${ic('auto')}</span><div><b>${F.reduce((s,f)=>s+frei(f),0)}</b><div class="k matt">${S.length} ${S.length===1?'sucht':'suchen'} noch</div></div></div></div>
     ${F.map(f=>{const d=drin(f),n=frei(f),v=m?.fahrer===f.id;return`<div class="kachel gruen" style="gap:14px"><span class="oben"><b style="font-size:20px;font-weight:500;letter-spacing:0">${esc(f.name)} fährt</b><span>${n?`${n} frei`:'Voll'}</span></span><div style="display:flex;gap:8px;flex-wrap:wrap">${kr(f,';outline:2px solid var(--lime);outline-offset:2px')}${d.map(p=>kr(p)).join('')}${`<span class="kreis" style="background:none;border:2px dashed #ffffff80"></span>`.repeat(n)}</div>${d.length?`<div class="k">Mit ${d.map(p=>esc(p.name)).join(', ')}</div>`:''}${f.notiz?`<div class="k">${esc(f.notiz)}</div>`:''}<div class="reihe"><span>Sprit ca. ${eur(auto(f)/voll(f))} pro Kopf<small class="k" style="display:block">${n?`wenn alle ${voll(f)} Plätze belegt sind`:`zu ${['','','zweit','dritt','viert','fünft','sechst','siebt'][voll(f)]}`}, Auto gesamt ${eur(auto(f))}</small></span>${f.id===ich.id?'':v?`<button class="pille" style="background:#ffffff26" data-raus>Aussteigen</button>`:n&&m?.rolle!=='faehrt'?`<button class="pille voll" data-rein="${esc(f.id)}">Mitfahren</button>`:''}</div></div>`}).join('')||'<p class="matt">Noch fährt niemand. Trag dich als Fahrer ein und gib Plätze frei.</p>'}
     ${S.length?`<div class="liste"><h3>Noch ohne Platz</h3>${S.map(p=>`<div class="zeile"><span class="kreis ${esc(p.status)}">${esc(p.name.slice(0,1).toUpperCase())}</span><span><b>${esc(p.name)}</b><small>${p.status==='dabei'?'Dabei':'Vielleicht'}</small></span><i></i></div>`).join('')}</div>`:''}
-    <p class="k matt">${regel()}</p><div class="liste"><h3>Welches Wochenende passt?</h3>${WE.map(([k,n])=>{const z=leute.filter(p=>p.status!=='raus'&&p.termine.split(',').includes(k)),q=leute.filter(p=>p.status!=='raus').length;return`<div class="k"><div class="reihe"><span>${n==='29.1.'?'29. bis 31. Januar':n==='5.2.'?'5. bis 7. Februar':'12. bis 14. Februar'}</span><b>${z.length}</b></div><div style="height:8px;border-radius:4px;background:var(--flaeche2);margin-top:5px"><div style="height:100%;border-radius:4px;background:var(--lime);width:${q?z.length/q*100:0}%"></div></div></div>`}).join('')}</div>
+    <p class="k matt">${regel()}</p>
     <p class="k matt">Gerechnet mit ${KM.toLocaleString('de-DE')} km: Gießen zum Hotel 530, zum Parkplatz 23, direkt heim 530. Solange der Fahrer nichts einträgt, nehmen wir 7,5 l auf 100 km und 2,00 € pro Liter an.</p>`}
 
   function formular(rein,rolleNeu){
-    const m=mein()||{name:'',status:'dabei',termine:'',heim:'egal',rolle:'offen',plaetze:3,fahrer:'',verbrauch:0,preis:0,notiz:''},w={...alles(m)};let T=new Set(m.termine.split(',').filter(Boolean));if(rein){w.rolle='mit';w.fahrer=rein}else if(rolleNeu)w.rolle=rolleNeu;
+    const m=mein()||{name:'',status:'dabei',termine:'',heim:'egal',rolle:'offen',plaetze:3,fahrer:'',verbrauch:0,preis:0,notiz:''},w={...alles(m)};if(rein){w.rolle='mit';w.fahrer=rein}else if(rolleNeu)w.rolle=rolleNeu;
     const autos=()=>leute.filter(p=>p.rolle==='faehrt'&&p.status!=='raus'&&p.id!==ich.id&&(frei(p)||p.id===m.fahrer));
     blatt(m.name?'Dein Eintrag':'Anmelden',`<form class="form"><label>Dein Name<input id="mf-n" value="${esc(m.name)}" required maxlength="30" autocomplete="given-name"></label>
      <div class="form" id="mf-mehr"><div class="feld">Wie fährst du?${wahl('mr',[['faehrt','Ich fahre'],['mit','Ich fahre mit'],['offen','Weiß noch nicht']],w.rolle)}</div><div id="mf-r"></div></div>
      <details id="mf-d"${m.name?' open':''}><summary>Mehr angeben, freiwillig</summary><div class="form">
      ${fest()&&m.status==='dabei'?`<p class="k matt">${regel()} Kannst du doch nicht, schreib Nico direkt.</p>`:`<div class="feld">Kommst du sicher?${wahl('ms',[['dabei','Dabei'],['vielleicht','Vielleicht'],['raus','Raus']],w.status)}</div>`}
-     <div class="feld">Welche Wochenenden gehen?<div class="wahl" role="group">${WE.map(([k,n])=>`<button type="button" data-mt="${k}" aria-pressed="${T.has(k)}">${n}</button>`).join('')}</div></div>
-     <div class="feld">Wann heim?${wahl('mh',[['samstag','Samstag'],['sonntag','Sonntag'],['egal','Egal']],w.heim)}</div>
      <div class="zwei" id="mf-sprit"><label class="feld">Verbrauch, l/100 km<input id="mf-v" inputmode="decimal" placeholder="7,5" value="${+m.verbrauch?String(m.verbrauch).replace('.',','):''}"></label><label class="feld">Spritpreis, €/l<input id="mf-p" inputmode="decimal" placeholder="2,00" value="${+m.preis?String(m.preis).replace('.',','):''}"></label></div>
      </div></details>
      <button class="pille voll">Speichern</button>${m.name&&!(fest()&&m.status==='dabei')?`<button type="button" class="pille" id="mf-w">${ic('weg')}Mich löschen</button>`:''}<p class="k matt">Alle mit dem Gruppencode sehen deinen Namen und deine Angaben. Gespeichert wird in Nicos Google Drive.</p></form>`);
@@ -92,9 +90,9 @@ export function mitfahrt({zeige,toast,blatt,wahl,sichtbar}){
       else if(w.rolle==='mit'){const A=autos();if(!A.some(f=>f.id===w.fahrer))w.fahrer='';r.innerHTML=A.length?`<div class="liste">${A.map(f=>`<button type="button" class="zeile${f.id===w.fahrer?' an':''}" data-mf="${esc(f.id)}" aria-pressed="${f.id===w.fahrer}"><span class="hak">${ic('haken')}</span><span><b>${esc(f.name)}</b><small>${frei(f)} frei${f.notiz?', '+esc(f.notiz):''}</small></span><i></i></button>`).join('')}</div>`:'<p class="matt">Gerade ist kein Platz frei. Speicher mit „Weiß noch nicht“, dann stehst du unter „Noch ohne Platz“.</p>';
         $$('[data-mf]').forEach(b=>b.onclick=()=>{w.fahrer=b.dataset.mf;$$('[data-mf]').forEach(x=>{x.classList.toggle('an',x===b);x.ariaPressed=x===b})})}
       else r.innerHTML=''};rolle();
-    $$('[data-ms]').forEach(b=>b.onclick=()=>{w.status=b.dataset.ms;druck('ms',b);rolle()});$$('[data-mh]').forEach(b=>b.onclick=()=>{w.heim=b.dataset.mh;druck('mh',b)});
-    $$('[data-mt]').forEach(b=>b.onclick=()=>{const k=b.dataset.mt;T.has(k)?T.delete(k):T.add(k);b.ariaPressed=T.has(k)});$$('[data-mr]').forEach(b=>b.onclick=()=>{w.rolle=b.dataset.mr;druck('mr',b);rolle()});
-    $('#dlg form').onsubmit=e=>{e.preventDefault();w.name=$('#mf-n').value.trim();w.termine=[...T].join(',');if(w.status!=='raus'&&w.rolle==='mit'&&!w.fahrer)return toast('Bitte ein Auto auswählen');
+    $$('[data-ms]').forEach(b=>b.onclick=()=>{w.status=b.dataset.ms;druck('ms',b);rolle()});
+    $$('[data-mr]').forEach(b=>b.onclick=()=>{w.rolle=b.dataset.mr;druck('mr',b);rolle()});
+    $('#dlg form').onsubmit=e=>{e.preventDefault();w.name=$('#mf-n').value.trim();if(w.status!=='raus'&&w.rolle==='mit'&&!w.fahrer)return toast('Bitte ein Auto auswählen');
       if(w.rolle==='faehrt'){w.verbrauch=zahl($('#mf-v').value);w.preis=zahl($('#mf-p').value);w.notiz=$('#mf-h').value.trim()}sende('speichern',w,'Gespeichert')};
     if($('#mf-w')){let sicher=false;$('#mf-w').onclick=e=>{if(!sicher){sicher=true;e.currentTarget.innerHTML=ic('weg')+'Wirklich löschen?';return}sende('weg',{},'Du bist ausgetragen')}}}
 

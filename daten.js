@@ -1,10 +1,7 @@
-// Fakten zur Herzogstand-Tour, Stand 28.12.2026
-// Termin ist noch ein grobes Ziel. Sobald er fest ist: GROB auf false.
-export const GROB=true;
-export const TERMINE=[
- {id:'a',start:'2027-02-05',name:'Fr 5. bis So 7. Februar',tipp:'Aktuelles Ziel'},
- {id:'d',start:'2027-01-29',name:'Fr 29. bis So 31. Januar',tipp:'Eine Woche früher'},
- {id:'b',start:'2027-02-12',name:'Fr 12. bis So 14. Februar',tipp:'Ausweichtermin'}];
+// Fakten zur Herzogstand-Tour, Stand 30.12.2026
+// Termin steht fest: eine Nacht, Samstag nach der Wanderung direkt heim.
+export const GROB=false;
+export const TERMINE=[{id:'f',start:'2027-01-22',name:'Fr 22. und Sa 23. Januar',tipp:'Fester Termin'}];
 
 export const PACK=[
  {n:'Pflicht',i:'stern',g:[
@@ -41,9 +38,9 @@ export const WANDERN=[{n:'Anziehen',i:'jacke',g:[['schuh','Eingelaufene Wandersc
  {n:'Rucksack',i:'pack',g:[['wasser','2 Liter Wasser',''],['snack','Snacks und Brotzeit',''],['aid','Erste-Hilfe-Set',''],['lampe','Stirnlampe',''],['karte','Route offline',''],['bar','Bargeld','']]}];
 
 export const FRAGEN=[
- 'Habt ihr das ganze Wochenende geöffnet und Zimmer für etwa 10 Leute?',
+ 'Habt ihr von Freitag auf Samstag Zimmer für etwa 7 Leute?',
  'Wie viele Zimmer und Betten sind es, inklusive Ferienwohnung?',
- 'Was kosten eine und zwei Nächte pro Person mit Frühstück? Gibt es einen Gruppenpreis?',
+ 'Was kostet die Nacht pro Person mit Frühstück? Gibt es einen Gruppenpreis?',
  'Donnerstag und Freitag ist Ruhetag: Könnt ihr für uns am Freitag trotzdem kochen?',
  'Geht am Wandertag Frühstück schon um 7:00 Uhr oder ein Frühstück zum Mitnehmen?',
  'Bis wann muss die genaue Personenzahl stehen, und wie sind die Stornoregeln?',
@@ -59,7 +56,7 @@ export const GO=[
  ['zeit','Alle kennen die Umkehrzeit','Wer zu spät dran ist, dreht am Berggasthaus um.'],
  ['fahr','Zwei wache Fahrer pro Auto','']];
 
-export const SCHNEE={cm:70,plus:6,am:'28.12.',url:'https://lawinenwarndienst.bayern.de/schnee-wetter-bayern/automatische-wetter-schnee-messstation/?weatherid=15'};
+export const SCHNEE={cm:62,plus:0,am:'30.12.',url:'https://lawinenwarndienst.bayern.de/schnee-wetter-bayern/automatische-wetter-schnee-messstation/?weatherid=15'};
 
 export const LINKS=[
  ['lawine','Lawinen','https://lawinenwarndienst.bayern.de/'],['cam','Webcam','https://www.herzogstandbahn.de/panorama-webcams'],['bau','Baustelle','https://www.herzogstandbahn.de/neubau-talstation'],
@@ -68,9 +65,9 @@ export const LINKS=[
 export const ACHTUNG=[
  ['gondel','Keine Gondel','Die Herzogstandbahn steht wegen Neubau der Talstation bis voraussichtlich Pfingsten 2027. Hoch und runter geht es nur zu Fuß. Parkplatz vorher erfragen: 08858 236.'],
  ['lawine','Gipfel nur bei guter Lage','Oberhalb des Berggasthauses kann der Hang bei viel Schnee lawinengefährlich sein. Festes Ziel ist das Berggasthaus auf 1.575 m. Ab Lawinenstufe 3 bleiben wir im Tal.'],
- ['bett','Hotel hat nur 4 Zimmer','Gelistet sind 9 Betten plus eine Ferienwohnung. Bei 10 Leuten schnell anrufen: 08043 918785.'],
+ ['bett','Hotel hat nur 4 Zimmer','Gelistet sind 9 Betten plus eine Ferienwohnung. Deshalb schnell reservieren: 08043 918785.'],
  ['essen','Freitag keine Hotelküche','Donnerstag und Freitag ist Ruhetag. Abendessen am Freitag extra planen.'],
- ['auto','Lange Heimfahrt','Wer am Samstag direkt heimfährt, sitzt nach der Wanderung noch rund 5:25 Std. im Auto. Dann zwei Fahrer pro Auto. Sonst eine Nacht länger bleiben.']];
+ ['auto','Lange Heimfahrt','Wir fahren am Samstag nach der Wanderung direkt heim, rund 5:25 Std. plus Pausen. Am besten zwei wache Fahrer pro Auto.']];
 
-// Sonnenstunden je Tag, 1. bis 14. Februar, Open-Meteo (ERA5) für den Herzogstand
-export const SONNE={2016:[4.5,5.8,0,4.9,5.5,8.9,4.5,8.3,3.9,4.3,9.2,8.3,5.6,8.7],2017:[1.3,7.5,8,5.5,5,0,7,3.5,8,9.2,9.2,9.2,9.3,9.4],2018:[0,4.8,3.5,8.6,7.6,8.9,6.7,4.2,9.1,5.1,3.2,2.2,9.3,9.4],2019:[2.8,4.2,0,8.3,8.9,8.9,5.4,9,5.4,7.2,0,0,9.3,9.4],2020:[8,2.8,0,4.8,.8,8.9,9,9,9.1,4.3,4.2,7.2,8.4,2.3],2021:[2.4,2.9,3,8.9,8.9,8.5,3,8.8,.6,0,7.1,9.3,9.4,9.4],2022:[.7,0,7.7,8.9,8.8,4.4,5.3,3.6,9.1,9.2,3,9.3,9.3,9.4],2023:[3.1,0,3.4,0,3.4,2.8,9,9,9.1,9.2,5,7.1,9.3,9.4],2024:[0,1.3,8.8,7.6,8.9,8.9,7.6,2.9,2,1.1,0,9,9.3,7.5],2025:[6.9,8.8,8.8,8.9,8.9,8.2,8.2,8.8,7.5,7.1,3.7,5.8,3.7,0],2026:[6,8.7,8.8,6.4,6.2,2.5,6.6,7.5,9.1,7.1,1.1,6,9.1,1.1]};
+// Sonnenstunden je Tag, 16. bis 29. Januar, Open-Meteo (ERA5) für den Herzogstand
+export const SONNE={2016:[5.1,0.8,8,3,6.8,7.1,8.2,3.5,4,8,6.7,8.4,6.1,4.7],2017:[3.8,0.8,8.1,8.1,8.1,8.2,8.2,8.3,8.3,8.4,8.4,8.5,8.5,8.6],2018:[2.3,2.7,3,5.5,4.3,3.1,0,3.5,8.3,7.9,8.1,8.4,2,8.5],2019:[7.7,7.1,6.7,8.1,7.8,8.2,8.2,6.6,6,1.7,0,6.9,3.9,7.7],2020:[7.9,8,0,6,8.1,8.1,8.2,8.2,8.3,8.1,7.7,7.8,2.9,3.7],2021:[4.6,0,1.9,5.9,8.1,8.2,7.7,0.8,8,0.7,0,0.9,0.3,5.6],2022:[8,4.5,7.7,8.1,2.3,0.1,0,0.3,8.3,8.3,8.4,8.4,0.3,2.7],2023:[3.8,5.6,5.3,4,0.2,0,3.4,1.5,7.3,8.1,5.3,0.1,1,8.2],2024:[7.9,0,1.7,3.6,8.1,7.9,3.5,4.8,3.8,2.2,2.5,6.4,8.5,8.5],2025:[6.4,8,8.1,8.1,7.9,7.8,6.7,3.7,7.4,8.4,0.7,3,0,6.6],2026:[8,8,8.1,8.1,8.1,8.2,8.2,7.6,2.6,0.3,0.7,8.4,4.8,0]};

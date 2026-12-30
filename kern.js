@@ -14,7 +14,7 @@ const id=()=>Math.random().toString(36).slice(2,9);
 
 /* ---------- Speicher ---------- */
 const leer=n=>({id:id(),name:n,status:'offen',plus:0,auto:false,gezahlt:0});
-const start=()=>({v:1,cur:'herzogstand',trips:[{id:'herzogstand',name:'Herzogstand',ort:'Walchensee',fest:true,stand:2,termin:'a',heim:'offen',los:525,tempo:1,route:'a',eigene:[],pack:{},go:{},fragen:{},mehr:[],notiz:'',
+const start=()=>({v:1,cur:'herzogstand',trips:[{id:'herzogstand',name:'Herzogstand',ort:'Walchensee',fest:true,stand:3,termin:'f',heim:'nachts',los:525,tempo:1,route:'a',eigene:[],pack:{},go:{},fragen:{},mehr:[],notiz:'',
   crew:[{...leer('Nico'),status:'dabei'},...Array.from({length:9},()=>leer(''))],
   kasse:{personen:10,nacht:45,essen:25,puffer:10,verbrauch:7.5,sprit:1.8,proauto:4}}]});
 const PRIV=['crew','kasse'];
@@ -22,7 +22,7 @@ let S=start(),db=null,bereit=false,laeuft=false,offen=false,timer,modus='lokal';
 const KEY='wanderplaner-v1';
 const lokal={lies(){try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}},schreib(){try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch{return false}}};
 const pruef=o=>{if(!o||!Array.isArray(o.trips)||!o.trips.some(t=>t.fest))return null;
-  for(const t of o.trips)if(t.fest&&t.stand!==2){t.stand=2;t.heim='offen';delete t.tage;if(!TERMINE.some(x=>x.id===t.termin))t.termin='a'}return o};
+  for(const t of o.trips)if(t.fest&&t.stand!==3){t.stand=3;t.heim='nachts';delete t.tage;t.termin=TERMINE[0].id}return o};
 let melder=()=>{};const melde=t=>melder(t);
 function sichern(){lokal.schreib();if(!bereit)return;clearTimeout(timer);timer=setTimeout(raus,500)}
 async function raus(){
@@ -83,10 +83,10 @@ function plan(t){
   const d0=tagD(s);
   o.push({d:d0,titel:'Anreise und chillen',p:[e(420,'auto','Los in Gießen','530 km, rund 5:15 Std. reine Fahrzeit plus Pause.'),e(795,'bett','Ankunft im Hotel','Landhotel zum Staffelwirt, Bäcker 7, Jachenau. Ab wann die Zimmer frei sind, klärt Nico.'),e(870,'see','Chillen und Umgebung anschauen','Walchensee, Rodeln in Wieden oder Sauna im Hotel.'),lage,abend(d0),e(1185,'pack','Rucksack packen','Spikes einmal anprobieren.'),e(1320,'schlaf','Schlafen')]});
   const g=t.route==='a',w=T.s,L=t.los,h=(m,...r)=>({...e(m,...r),sim:m});
-  const p=[e(L-105,'tasse','Frühstück','Vorher mit dem Hotel absprechen, dass es so früh geht.'),e(L-65,'auto','Los am Hotel','20 km über die Mautstraße am Walchensee. Im Winter 40 Minuten einplanen.'),
+  const p=[e(L-105,'tasse','Frühstück','Gut stärken. Danach gleich auschecken, das Gepäck kommt mit ins Auto.'),e(L-65,'auto','Los am Hotel','20 km über die Mautstraße am Walchensee. Im Winter 40 Minuten einplanen.'),
     e(L-20,'park',g?'Parkplatz Am Tanneneck':'Parkplatz P24 Kesselberg','Umziehen, Gamaschen und Spikes griffbereit.'),h(L,'fuss','Aufstieg',g?'Pfad H2 ab Talstation, 803 m.':'Reitweg ab Passhöhe, 856 m.'),
     h(w[0].b,'huette','Berggasthaus, 1.575 m','30 Minuten Pause. Hier entscheiden, ob der Gipfel drin ist.'),h(w[2].b,'gipfel','Gipfel, 1.731 m','40 Minuten Aussicht in der Sonne.'),h(w[3].b,'fuss','Abstieg','Kurze Pause am Berggasthaus, dann runter.'),
-    e(T.umkehr,'lawine','Spätestens runter','Wer dann noch am Gipfel ist, kommt im Dunkeln an.',1),h(T.ende,'park','Zurück am Auto',T.puffer>=0?`${Math.round(T.puffer)} Minuten vor Sonnenuntergang. Trockene Sachen anziehen.`:'Nach Sonnenuntergang. Früher starten oder am Berggasthaus umdrehen.'),e(T.ende+50,'essen','Warm essen','Zum Beispiel in Kochel.')];
+    e(T.umkehr,'lawine','Spätestens runter','Wer dann noch am Gipfel ist, kommt im Dunkeln an.',1),h(T.ende,'park','Zurück am Auto',T.puffer>=0?`${Math.round(T.puffer)} Minuten vor Sonnenuntergang. Trockene Sachen anziehen.`:'Nach Sonnenuntergang. Früher starten oder am Berggasthaus umdrehen.'),e(T.ende+50,'essen','Warm essen','Zum Beispiel in Kochel, vor der Heimfahrt.')];
   if(t.heim==='nachts')p.push(e(T.ende+115,'auto','Heimfahrt','533 km, rund 5:25 Std. plus Pause. Alle zwei Stunden Fahrer wechseln.'),e(T.ende+470,'huette','Zurück in Gießen'));
   else if(t.heim==='morgen')p.push(e(T.ende+115,'bett','Noch eine Nacht im Hotel'));
   else p.push(e(T.ende+115,'tausch','Heim oder noch eine Nacht','Noch offen. Hängt vom Hotelpreis ab und davon, wie viele wir sind. Direkt heim heißt Ankunft gegen Mitternacht.'));

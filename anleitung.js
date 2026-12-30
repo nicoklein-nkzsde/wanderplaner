@@ -4,7 +4,7 @@ import {$,$$} from './kern.js';
 const K='wanderplaner-tipps';
 const S=[
  [null,null,'Willkommen','In sieben kurzen Schritten siehst du, wo was ist. Dauert keine Minute.'],
- ['tour','#dabei','Bist du dabei?','Ein Tipp, dein Name, fertig. Kannst du doch nicht, trägst du dich hier wieder aus, bis zwei Wochen vor dem Termin.'],
+ ['tour','#dabei','Bist du dabei?','Ein Tipp, dein Name, fertig. Kannst du doch nicht, trägst du dich hier wieder aus, bis zum 8. Januar.'],
  ['tour','#spieler','Die Route','Tipp auf Play, dann läuft der Weg bis zum Gipfel. Oder zieh mit dem Finger über die Linie. Du siehst Uhrzeit, Höhe und ob da Sonne ist.'],
  ['zeitplan','#tafel','Der Plan','Oben wählst du den Tag, darunter steht der Ablauf mit Uhrzeiten. Tipp auf einen Punkt für mehr Infos.'],
  ['packliste','#tafel','Packen','Hak ab, was du schon hast. Die Häkchen siehst nur du. Ein Tipp auf den Preis öffnet den Artikel bei Decathlon.'],
